@@ -1,12 +1,12 @@
 # actual-budget-rest-api
 
-`actual-rest-api` **v2.4.0**, an Express 5 REST wrapper around the Actual Budget
+`actual-rest-api` **v2.4.1**, an Express 5 REST wrapper around the Actual Budget
 SDK. Production: this is the API behind the Belisario Ledger.
 
 Independent repo (`github.com/ZoneMix/actual-budget-rest-api`), deliberately kept
 out of the homelab monorepo so its Docker Hub publish pipeline and versioning
-stay intact. Not to be confused with the legacy v1 at
-`homelab/projects/budget-api-legacy/`.
+stay intact. Not to be confused with the legacy v1 that lived at
+`homelab/projects/budget-api-legacy/` (removed from the homelab repo in `dc085e7`).
 
 ## Stack
 
@@ -118,7 +118,6 @@ lint-staged pattern back to `.env*`; that glob untracks `.env.example`.
   `asyncHandler` and `errorHandler` render it. Never swallow.
 - Handlers read `req.validatedBody` / `req.validatedParams` /
   `req.validatedQuery`, never `req.body`.
-- Commits: `<type>: <description>`, staged file by file. Never `git add -A`.
 
 ## Known follow-ups
 
