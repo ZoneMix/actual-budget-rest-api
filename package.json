@@ -7,7 +7,7 @@
     "@actual-app/api": "26.10.0",
     "@apidevtools/swagger-parser": "^12.1.0",
     "bcrypt": "^6.0.0",
-    "better-sqlite3": "^13.0.3",
+    "better-sqlite3": "^13.2.0",
     "cors": "^2.8.6",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.1",
