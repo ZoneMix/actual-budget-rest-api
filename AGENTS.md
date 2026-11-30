@@ -1,6 +1,6 @@
 # Actual Budget REST API Agent Guide
 
-`actual-rest-api` v2.4.1: an Express 5.2 REST API wrapping `@actual-app/api` (Node.js 22+, ESM, Zod 4, Postgres/SQLite auth DB, optional Redis rate limits, OpenAPI at `/docs`).
+`actual-rest-api` v2.4.1: an Express 5.3 REST API wrapping `@actual-app/api` (Node.js 22+, ESM, Zod 4, Postgres/SQLite auth DB, optional Redis rate limits, OpenAPI at `/docs`).
 
 ## Context Pointers
 
@@ -13,7 +13,7 @@ Load only the reference matching your task:
 
 ## Hard Invariants
 
-- **SDK and server version lockstep**: `@actual-app/api` in `package.json` and `actualbudget/actual-server` in `docker-compose.dev.yml` must match exactly (currently `26.9.0`). Mismatches fail during sync rather than startup; always upgrade both together.
+- **SDK and server version lockstep**: `@actual-app/api` in `package.json` and `actualbudget/actual-server` in `docker-compose.dev.yml` must match exactly (currently `26.10.0`). Mismatches fail during sync rather than startup; always upgrade both together.
 - **Public repo hygiene**: Keep private infrastructure details, internal hostnames, IPs, and real secrets out of source, docs, and fixtures (`.env`, `.env.local`, `.env.keys` stay gitignored).
 - **Validated inputs only**: Route handlers read `req.validatedBody`, `req.validatedParams`, and `req.validatedQuery` from Zod middleware rather than raw `req.body`.
 - **Explicit errors**: Throw typed errors from `src/errors/` and let `asyncHandler` + `errorHandler` render them.
