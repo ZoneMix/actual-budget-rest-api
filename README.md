@@ -23,7 +23,7 @@ curl http://localhost:3000/v2/accounts \
 -H "Authorization: Bearer $TOKEN"
 
 ## Create 'test' Account
-## An account has name / offbudget / closed / account_group_id — Actual has no
+## An account has name / offbudget / closed / account_group_id: Actual has no
 ## account "type" field; on-budget vs off-budget is the only distinction.
 curl http://localhost:3000/v2/accounts \
 -H "Authorization: Bearer $TOKEN" \
@@ -75,11 +75,11 @@ is the minimum a token must carry; see [Scopes](#scopes) below.
 | `/v2/budget` (files) | `POST /load`, `POST /export` | **admin** |
 | `/v2/rules` | `GET`, `GET /payees/:payeeId`, `POST`, `PUT /:id`, `DELETE /:id` | read / write |
 | `/v2/schedules` | `GET`, `POST`, `PUT /:id?resetNextDate=`, `DELETE /:id` | read / write |
-| `/v2/query` | `POST` — ActualQL, a read over POST | read |
+| `/v2/query` | `POST`: ActualQL, a read over POST | read |
 | `/v2/sync` | `POST` | write |
 | `/v2/server` | `GET /version` | read |
-| `/v2/lookup` | `GET /:type/:name` — resolve a name to an id | read |
-| `/v2/health` | `GET` — unauthenticated | none |
+| `/v2/lookup` | `GET /:type/:name`: resolve a name to an id | read |
+| `/v2/health` | `GET`: unauthenticated | none |
 | `/v2/metrics` | `GET`, `GET /summary`, `GET /prometheus` | authenticated in production |
 | `/v2/metrics` | `POST /reset` | **admin** |
 | `/admin` | dashboard `GET /`, `GET|POST /oauth-clients`, `GET|PUT|DELETE /oauth-clients/:clientId` | **admin** |
@@ -107,8 +107,7 @@ It authenticates with its own static bearer token, `LEDGER_AUDIT_TOKEN`, which
 opens this route and nothing else; JWTs are refused here. Unset, the route
 answers 503. Anything that could be a credential, token or env value is
 returned as `[redacted]` with `redacted: true`. GET and HEAD only; other
-methods are 405. It is under `/v1` so the edge Caddy, which lets Bearer
-requests on `/v2/*` skip Authentik, keeps forward-auth in front of it.
+methods are 405. It lives under `/v1` so a reverse proxy configured to bypass auth on `/v2/*` Bearer requests can keep proxy authentication in front of `/v1`.
 
 ```bash
 curl -s -H "Authorization: Bearer $LEDGER_AUDIT_TOKEN" \
@@ -140,7 +139,7 @@ The legacy scope `api` is still issued and accepted; it expands to `read` +
 
 Rows marked **admin** in the endpoint table sit outside that rollout: they check
 the admin scope directly and answer 403 in every mode. Being an admin user is
-not enough — the token must carry the `admin` scope, so a narrow token minted
+not enough: the token must carry the `admin` scope, so a narrow token minted
 for an admin through an api-only OAuth client is refused.
 
 ## Sync semantics
@@ -158,7 +157,7 @@ had was measured against a file that is no longer open.
 Every call into the embedded engine is serialised through one queue. Pending
 operations beyond `ACTUAL_QUEUE_MAX_DEPTH` are rejected with 503 rather than
 queued forever, and a caller waiting longer than `ACTUAL_OP_TIMEOUT_MS` gets
-504 — the engine call itself is not cancelled and keeps its slot until it
+504: the engine call itself is not cancelled and keeps its slot until it
 settles. `POST /v2/budget/load` and `POST /v2/budget/export` move the whole
 ledger over the network, so they run under the longer `ACTUAL_LOAD_TIMEOUT_MS`
 instead: timing one out would free nothing and just leave the queue blocked
@@ -350,7 +349,7 @@ The maintainer's own deployment, for reference:
 3. It runs on Proxmox container CT100, deployed from the homelab repository's
    `deploy/ledger/docker-compose.yml` via `pct push` and a compose recreate.
 
-The build never happens on the maintainer's laptop — there is no Docker there —
+The build never happens on the maintainer's laptop: there is no Docker there  - 
 so a locally-built image is not a supported path. `@actual-app/api` and the
 actual-server it talks to move in lockstep; upgrading one without the other
 fails at sync time rather than at startup, so both are cut over together.
@@ -441,7 +440,7 @@ variables abort startup with a message naming the variable.
 | `SESSION_SECRET` | dev: generated | Session cookie key. Required in production, 32+ chars, different from both JWT secrets. |
 | `JWT_ACCESS_TTL` | `1h` | Access-token lifetime. |
 | `JWT_REFRESH_TTL` | `24h` | Refresh-token lifetime. |
-| `AUTH_SCOPE_ENFORCEMENT` | `warn` | `off` / `warn` / `enforce` — see [Scopes](#scopes). |
+| `AUTH_SCOPE_ENFORCEMENT` | `warn` | `off` / `warn` / `enforce`: see [Scopes](#scopes). |
 | `JWT_ISSUER` | `actual-wrapper` | `iss` claim, pinned on sign and verify. Changing it invalidates every issued token. |
 | `JWT_AUDIENCE` | `n8n` | `aud` claim, same caveat. |
 
@@ -453,7 +452,7 @@ variables abort startup with a message naming the variable.
 | `ACTUAL_PASSWORD` | **required** | Password for that server. |
 | `ACTUAL_SYNC_ID` | **required** | Sync id of the budget file to open (Actual: Settings → Advanced). |
 | `ACTUAL_FILE_PASSWORD` | unset | End-to-end encryption password. Set only when the budget file is E2E encrypted. |
-| `DATA_DIR` | `/app/.actual-cache` | Local engine cache. Must be a persistent, writable volume — losing it forces a full re-sync. |
+| `DATA_DIR` | `/app/.actual-cache` | Local engine cache. Must be a persistent, writable volume: losing it forces a full re-sync. |
 
 ### Engine queue and sync policy
 
@@ -465,7 +464,7 @@ variables abort startup with a message naming the variable.
 | `ACTUAL_LOAD_TIMEOUT_MS` | `300000` | Caller timeout for `POST /v2/budget/load` and `POST /v2/budget/export`, which move the whole ledger and outrun the ordinary one. |
 | `ACTUAL_SYNC_MIN_INTERVAL_MS` | `5000` | Minimum age of the last sync before a read triggers another. `0` syncs before every read. See [Sync semantics](#sync-semantics). |
 
-### Database (auth: users, tokens, OAuth clients — not the budget)
+### Database (auth: users, tokens, OAuth clients: not the budget)
 
 | Variable | Default | Purpose |
 |---|---|---|
@@ -543,7 +542,7 @@ The `/v2/query` endpoint allows executing ActualQL queries against Actual Budget
 
 ### OAuth2 Flow (Recommended)
 
-1. **Create the OAuth client** through the admin API — there are no
+1. **Create the OAuth client** through the admin API: there are no
    `N8N_CLIENT_ID`/`N8N_CLIENT_SECRET` environment variables; clients live in
    the database. See [Admin API](#admin-api) below:
    ```bash
@@ -553,7 +552,7 @@ The `/v2/query` endpoint allows executing ActualQL queries against Actual Budget
      -X POST \
      -d '{"client_id":"example-n8n","allowed_scopes":"api","redirect_uris":"http://localhost:5678/rest/oauth2-credential/callback"}'
    ```
-   Save the returned `client_secret` — it is shown once. `allowed_scopes` caps
+   Save the returned `client_secret`: it is shown once. `allowed_scopes` caps
    what any token issued to this client can carry, and the grant is further
    intersected with the authorizing user's own scopes. A request that omits
    `scope` asks for exactly `allowed_scopes` (RFC 6749 §3.3), so a client
@@ -580,7 +579,7 @@ For development, use JWT bearer tokens:
 
 ## Admin API
 
-The Admin API provides endpoints for managing OAuth clients. All endpoints require a bearer token for an admin user whose scope claim includes `admin`. An admin user holding a narrower token is refused — the scope is checked, not just the role.
+The Admin API provides endpoints for managing OAuth clients. All endpoints require a bearer token for an admin user whose scope claim includes `admin`. An admin user holding a narrower token is refused: the scope is checked, not just the role.
 
 ### Accessing the Admin Dashboard
 
@@ -647,7 +646,7 @@ spec. Migrate before 3.0.0, when they are removed.
 | `addedCount` on `POST /v2/accounts/:id/transactions` | `submittedCount`. Responses already carry `Deprecation` and `Warning` headers. |
 | `addedIds` on the same response | Already removed. Actual's `addTransactions` resolves with the string `"ok"` and returns no ids, so the field never held real data. |
 | `result` on `POST /v2/query` | `data`. Check `truncated` to detect a capped result set. |
-| `_date` in schedule bodies | `date`. Note `date` is a calendar string *or* a recurrence object — there is no separate `recur` or `frequency` field. |
+| `_date` in schedule bodies | `date`. Note `date` is a calendar string *or* a recurrence object: there is no separate `recur` or `frequency` field. |
 | `offBudget` in account bodies | `offbudget`, the SDK's own spelling. |
 
 Also changing in 3.0.0:
@@ -677,13 +676,13 @@ Also changing in 3.0.0:
 Three workflows, every `uses:` pinned to a full commit SHA and kept current by
 Dependabot. No workflow pipes a remote installer into a shell.
 
-**[`ci.yml`](.github/workflows/ci.yml)** — on pull request and push to `main`:
+**[`ci.yml`](.github/workflows/ci.yml)**: on pull request and push to `main`:
 
 - lint, `npm test` and `npm run validate:openapi` on a Node 22 and Node 24 matrix
 - `npm audit --omit=dev --audit-level=high`
 - a Docker build of the production image, smoke-tested with `node --check`
 
-**[`security.yml`](.github/workflows/security.yml)** — on push, pull request,
+**[`security.yml`](.github/workflows/security.yml)**: on push, pull request,
 and weekly on Sunday 00:00 UTC:
 
 - npm audit: production deps at `high` block, the full tree at `moderate` reports
@@ -692,7 +691,7 @@ and weekly on Sunday 00:00 UTC:
 - Trivy against the built image (`CRITICAL,HIGH`, `ignore-unfixed`), SARIF
   uploaded to code scanning
 
-**[`docker-publish.yml`](.github/workflows/docker-publish.yml)** — on a `v*` tag
+**[`docker-publish.yml`](.github/workflows/docker-publish.yml)**: on a `v*` tag
 (or `workflow_dispatch` for an existing tag): builds and pushes
 `zonemix063/actual-rest-api` as `vX.Y.Z`, `X.Y.Z` and `latest`. Needs the
 `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` secrets, the latter a valid Docker
@@ -707,14 +706,14 @@ are skipped for pull requests from forks, which cannot hold those permissions.
 
 ## Project Structure
 - App builder: [src/app.js](src/app.js); process bootstrap: [src/server.js](src/server.js)
-- Routes: [src/routes](src/routes) — one router per resource, thin handlers
-- Services: [src/services/actual](src/services/actual) — the engine wrapper: client, queue, sync policy, and one module per domain
-- Validation: [src/validation](src/validation) — Zod schemas, one file per domain
-- Auth: [src/auth](src/auth) — JWT, scopes, permissions, OAuth2
-- Config: [src/config](src/config) — environment validation and the Swagger loader
-- Docs: [src/docs](src/docs) — OpenAPI source
+- Routes: [src/routes](src/routes): one router per resource, thin handlers
+- Services: [src/services/actual](src/services/actual): the engine wrapper: client, queue, sync policy, and one module per domain
+- Validation: [src/validation](src/validation): Zod schemas, one file per domain
+- Auth: [src/auth](src/auth): JWT, scopes, permissions, OAuth2
+- Config: [src/config](src/config): environment validation and the Swagger loader
+- Docs: [src/docs](src/docs): OpenAPI source
 - Errors: [src/errors](src/errors); middleware: [src/middleware](src/middleware); logging: [src/logging](src/logging)
-- Tests: [tests](tests) — Jest, mirroring the source layout
+- Tests: [tests](tests): Jest, mirroring the source layout
 
 ## Documentation
 - [ARCHITECTURE.md](ARCHITECTURE.md) - System architecture and design patterns
@@ -723,3 +722,8 @@ are skipped for pull requests from forks, which cannot hold those permissions.
 - [CHANGELOG.md](CHANGELOG.md) - Release history
 - [AGENTS.md](AGENTS.md) - Working notes for coding agents
 - [.env.example](.env.example) - Complete environment variable reference
+
+## Documentation
+
+- Human guides: [docs/README.md](docs/README.md), [ARCHITECTURE.md](ARCHITECTURE.md), [docs/PRE_COMMIT.md](docs/PRE_COMMIT.md)
+- Agent guide: [AGENTS.md](AGENTS.md) and [docs/agents/testing-and-guards.md](docs/agents/testing-and-guards.md)
