@@ -1,7 +1,7 @@
 # Local development stack. Every third-party image is pinned to an explicit
 # version rather than :latest, so `docker compose up` two months from now
 # reproduces the environment a bug was found in. actual-server is held at the
-# same 26.10.0 as the @actual-app/api in package.json — the SDK and the server
+# same 26.11.0 as the @actual-app/api in package.json — the SDK and the server
 # move in lockstep and a mismatch fails at sync time, not at startup.
 #
 # Bumping one of these is a deliberate commit, not a side effect of a pull.
@@ -96,7 +96,7 @@ services:
 
   actual-server-dev:
     container_name: actual-server-dev
-    image: docker.io/actualbudget/actual-server:26.10.0
+    image: docker.io/actualbudget/actual-server:26.11.0
     ports:
       - "5006:5006"
     environment:
