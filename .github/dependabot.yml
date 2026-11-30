@@ -18,6 +18,13 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    # swagger-parser 13 depends on an ESM-only json-schema-ref-parser that
+    # Jest cannot load on Node 22 (CI still runs the Node 22 job). The runtime
+    # import works; the test suite does not. Keep v12 until that changes.
+    ignore:
+      - dependency-name: "@apidevtools/swagger-parser"
+        update-types:
+          - "version-update:semver-major"
     versioning-strategy: increase
 
   # GitHub Actions minors and patches share one weekly pull request.
