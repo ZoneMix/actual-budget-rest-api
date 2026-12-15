@@ -1,0 +1,6 @@
+# suppression-ratchet baseline: path<TAB>count. Lower numbers are progress.
+src/config/env.js	1
+src/config/index.js	1
+src/middleware/metrics.js	1
+src/middleware/queryExpressions.js	3
+src/services/audit/reader.js	5

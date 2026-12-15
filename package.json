@@ -42,7 +42,7 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "validate:openapi": "node scripts/validate-openapi.mjs",
-    "lint": "eslint src --max-warnings 0",
+    "lint": "eslint src --max-warnings 0 && bash scripts/suppression-ratchet.sh",
     "audit": "npm audit --audit-level=moderate",
     "prepare": "husky install",
     "test": "NODE_ENV=test NODE_OPTIONS=--experimental-vm-modules jest",
